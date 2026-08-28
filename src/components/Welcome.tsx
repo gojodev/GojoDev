@@ -59,7 +59,7 @@ const Welcome = () => {
 
       <div className="flex items-center gap-5">
         <a
-          href="https://github.com/gojodev/GojoDev"
+          href="https://github.com/gojodev"
           target="_blank"
           rel="noopener noreferrer"
           className="text-[#939490] hover:text-[#023cdb] transition-colors duration-200"
