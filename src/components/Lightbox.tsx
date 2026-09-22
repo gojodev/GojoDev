@@ -84,7 +84,7 @@ const Lightbox = ({ slides, startIndex = 0, onClose }: LightboxProps) => {
                 goTo(index - 1, -1);
               }}
               aria-label="Previous image"
-              className="absolute left-3 md:left-8 text-[#939490] hover:text-white transition-colors duration-200 text-2xl p-2"
+              className="absolute bottom-5 left-4 md:bottom-auto md:left-8 text-[#939490] hover:text-white transition-colors duration-200 text-2xl p-2"
             >
               <FontAwesomeIcon icon={faChevronLeft} />
             </button>
@@ -94,7 +94,7 @@ const Lightbox = ({ slides, startIndex = 0, onClose }: LightboxProps) => {
                 goTo(index + 1, 1);
               }}
               aria-label="Next image"
-              className="absolute right-3 md:right-8 text-[#939490] hover:text-white transition-colors duration-200 text-2xl p-2"
+              className="absolute bottom-5 right-4 md:bottom-auto md:right-8 text-[#939490] hover:text-white transition-colors duration-200 text-2xl p-2"
             >
               <FontAwesomeIcon icon={faChevronRight} />
             </button>
@@ -102,7 +102,7 @@ const Lightbox = ({ slides, startIndex = 0, onClose }: LightboxProps) => {
         )}
 
         <div
-          className="flex flex-col items-center max-w-[92vw] max-h-[88vh]"
+          className="flex flex-col items-center w-[92vw] max-h-[92vh]"
           onClick={(e) => e.stopPropagation()}
         >
           {/*
@@ -129,8 +129,11 @@ const Lightbox = ({ slides, startIndex = 0, onClose }: LightboxProps) => {
                 src={slide.src}
                 alt={slide.caption}
                 draggable={false}
+                width={1400}
+                height={900}
+                decoding="async"
                 className="rounded-lg border border-[#1f1f1f] shadow-[0_8px_40px_rgba(0,0,0,0.6)]
-                  max-w-full max-h-[75vh] object-contain pointer-events-none"
+                  w-auto h-auto max-w-[min(92vw,1400px)] max-h-[80vh] object-contain pointer-events-none"
               />
 
               <div className="mt-4 flex flex-col items-center gap-1.5">

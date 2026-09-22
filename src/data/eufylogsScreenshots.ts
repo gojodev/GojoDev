@@ -13,11 +13,9 @@ function filenameToCaption(path: string): string {
   const filename = path.split("/").pop() ?? "";
   const base = filename.replace(/\.[^/.]+$/, "");
   const withoutOrderPrefix = base.replace(/^\d+[_-]?/, "");
-  const withoutTrailingIndex = withoutOrderPrefix.replace(/[_-]?\d+$/, "");
-  const withoutTabSuffix = withoutTrailingIndex.replace(/[_-]?tab$/i, "");
-  return withoutTabSuffix
+  return withoutOrderPrefix
     .split(/[_-]+/)
-    .filter(Boolean)
+    .filter((word) => Boolean(word) && word.toLowerCase() !== "tab")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
