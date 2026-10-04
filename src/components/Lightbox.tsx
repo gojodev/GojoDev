@@ -3,7 +3,11 @@ import ReactDOM from "react-dom";
 import { motion, AnimatePresence, type PanInfo } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark, faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
-import type { Screenshot } from "../data/eufylogsScreenshots";
+
+export interface Screenshot {
+  src: string;
+  caption: string;
+}
 
 interface LightboxProps {
   slides: Screenshot[];

@@ -5,8 +5,7 @@ import { library, type IconName, type IconPrefix } from "@fortawesome/fontawesom
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { faGlobe, faLock, faImages } from "@fortawesome/free-solid-svg-icons";
 import ReactDOM from "react-dom";
-import Lightbox from "./Lightbox";
-import type { Screenshot } from "../data/eufylogsScreenshots";
+import Lightbox, { type Screenshot } from "./Lightbox";
 
 library.add(faGithub, faGlobe, faLock, faImages);
 
