@@ -67,6 +67,8 @@
     ]
   },
   "emulators": {
+    "hub": { "port": 4430 },
+    "logging": { "port": 4530 },
     "hosting": {
       "port": 5002
     },
