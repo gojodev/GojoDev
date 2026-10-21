@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:all": "node scripts/build-all.mjs",
+    "serve:all": "npm run build:all && firebase emulators:start --only hosting",
+    "deploy": "npm run build:all && firebase deploy --only hosting --project gojodev-fa28f",
     "lint": "eslint .",
     "preview": "vite preview"
   },

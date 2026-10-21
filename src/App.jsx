@@ -44,7 +44,7 @@ function App() {
           <Project
             img="./images/verseFinderLogo.png"
             desc="Whether you're preaching, praying, or pondering, VerseFinder helps connect your words with the Word."
-            webLink="https://versefinder.dev/"
+            webLink="/versefinder"
             name="VerseFinder"
             techStack="JS, ReactJS, NodeJS, Firebase"
           />
@@ -52,7 +52,7 @@ function App() {
             img="./images/caopoints.webp"
             desc="Shows the easiest way grades that are needed to get into College / University"
             github="https://github.com/gojodev/caopoints"
-            webLink="https://caopoints-info.web.app"
+            webLink="/caopoints"
             name="Caopoints"
             techStack="HTML, CSS, JS, NodeJS, Firebase"
           />
@@ -75,7 +75,7 @@ function App() {
             img="./images/sfx_rocks.webp"
             desc="Soundboard collection with Firebase technologies"
             github="https://github.com/gojodev/sfx.rocks"
-            webLink="https://sfx-rocks.web.app"
+            webLink="/sfxrocks"
             name="Sfx.rocks"
             techStack="HTML, CSS, JS, NodeJS, Firebase"
           />

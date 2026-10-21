@@ -1,0 +1,19 @@
+[
+  {
+    "folder": "../caopoints",
+    "type": "static",
+    "build": "npm run build",
+    "output": "public"
+  },
+  {
+    "folder": "../ReScript",
+    "name": "versefinder",
+    "type": "vite"
+  },
+  {
+    "folder": "../sfx.rocks",
+    "type": "static",
+    "build": "npm run build",
+    "output": "public"
+  }
+]
