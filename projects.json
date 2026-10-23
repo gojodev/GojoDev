@@ -8,7 +8,8 @@
   {
     "folder": "../ReScript",
     "name": "versefinder",
-    "type": "vite"
+    "type": "vite",
+    "prerender": "scripts/prerender.mjs"
   },
   {
     "folder": "../sfx.rocks",

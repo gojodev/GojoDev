@@ -28,6 +28,32 @@ function nameOf(project) {
   return name;
 }
 
+// Firebase redirect sending any mixed/upper-case spelling of /<name> (e.g. /VerseFinder/main)
+// to the lowercase URL. RE2 has no lookahead, so "case-insensitive but not already lowercase"
+// is spelled out: one alternative per position where the first upper-case letter can be.
+function caseRedirect(name) {
+  const alternatives = [];
+  for (let i = 0; i < name.length; i++) {
+    if (!/[a-z]/.test(name[i])) continue;
+    const rest = name.slice(i + 1);
+    alternatives.push(`${name.slice(0, i)}${name[i].toUpperCase()}${rest ? `(?i:${rest})` : ""}`);
+  }
+  return {
+    regex: `^/(?:${alternatives.join("|")})(?P<rest>/.*[^/])?/*$`,
+    destination: `/${name}:rest`,
+    type: 301,
+  };
+}
+
+// fails the build if firebase.json lacks a project's case redirect, printing the entry to add
+function checkCaseRedirects(names) {
+  const redirects = JSON.parse(fs.readFileSync(path.join(root, "firebase.json"), "utf8")).hosting.redirects ?? [];
+  const missing = names.map(caseRedirect).filter((want) => !redirects.some((r) => r.regex === want.regex && r.destination === want.destination));
+  if (missing.length > 0) {
+    throw new Error(`firebase.json hosting.redirects is missing:\n${JSON.stringify(missing, null, 2)}`);
+  }
+}
+
 function installIfNeeded(dir) {
   if (!fs.existsSync(path.join(dir, "node_modules"))) {
     run("npm", [fs.existsSync(path.join(dir, "package-lock.json")) ? "ci" : "install"], dir);
@@ -84,10 +110,11 @@ function mergeAdsTxt(sources) {
   }
 }
 
-// robots.txt is also only read from the domain root, so each project's rules are re-rooted under /<name>
-function mergeRobotsTxt(sources) {
+// robots.txt is also only read from the domain root, so each project's rules are re-rooted under /<name>;
+// projects' own Sitemap lines are replaced by the one root sitemap (writeSitemap)
+function mergeRobotsTxt(sources, sitemapUrl) {
   const rules = [];
-  const sitemaps = [];
+  const sitemaps = [`Sitemap: ${sitemapUrl}`];
   const add = (list, line) => list.includes(line) || list.push(line);
   for (const { file, name } of sources) {
     if (!fs.existsSync(file)) continue;
@@ -95,21 +122,62 @@ function mergeRobotsTxt(sources) {
       const match = line.trim().match(/^(allow|disallow|sitemap)\s*:\s*(.*)$/i);
       if (!match) continue;
       const [, field, value] = match;
-      if (field.toLowerCase() === "sitemap") {
-        add(sitemaps, `Sitemap: ${value}`);
-      } else if (value) {
+      if (field.toLowerCase() !== "sitemap" && value) {
         const prefixed = !name || value === `/${name}` || value.startsWith(`/${name}/`) ? value : `/${name}${value}`;
         add(rules, `${field[0].toUpperCase()}${field.slice(1).toLowerCase()}: ${prefixed}`);
       }
     }
   }
-  if (rules.length > 0 || sitemaps.length > 0) {
-    const robots = ["User-agent: *", ...rules, "", ...sitemaps].join("\n");
-    fs.writeFileSync(path.join(dist, "robots.txt"), robots.trim() + "\n");
-    console.log(`robots.txt: merged ${rules.length} rule(s) and ${sitemaps.length} sitemap(s) into dist/robots.txt`);
-  }
+  const robots = ["User-agent: *", ...rules, "", ...sitemaps].join("\n");
+  fs.writeFileSync(path.join(dist, "robots.txt"), robots.trim() + "\n");
+  console.log(`robots.txt: merged ${rules.length} rule(s) into dist/robots.txt, pointing at ${sitemapUrl}`);
 }
 
+checkCaseRedirects(projects.map(nameOf));
+// One sitemap for the whole domain at dist/sitemap.xml. Pages are found by their canonical URL;
+// a project's own sitemap.xml wins for its pages (it carries lastmod). 404s and the SPA shell are skipped.
+function writeSitemap() {
+  const site = canonicalOf(path.join(dist, "index.html"));
+  if (!site) throw new Error("dist/index.html has no canonical URL to build the sitemap from");
+  const entries = new Map();
+  const htmlFiles = [];
+  for (const entry of fs.readdirSync(dist, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    if (entry.name === "sitemap.xml" && entry.parentPath !== dist) {
+      for (const [, block] of fs.readFileSync(file, "utf8").matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+        const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1].trim();
+        const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1].trim();
+        if (loc) entries.set(loc, lastmod);
+      }
+    } else if (entry.name.endsWith(".html") && !["404.html", "spa.html"].includes(entry.name)) {
+      htmlFiles.push(file);
+    }
+  }
+  for (const file of htmlFiles) {
+    const loc = canonicalOf(file);
+    if (loc && !entries.has(loc)) entries.set(loc, undefined);
+  }
+  const offsite = [...entries.keys()].filter((loc) => loc !== site && !loc.startsWith(`${site}/`));
+  if (offsite.length > 0) throw new Error(`sitemap URLs outside ${site}: ${offsite.join(", ")}`);
+  const urls = [...entries].sort(([a], [b]) => (a === site ? -1 : b === site ? 1 : a.localeCompare(b)));
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls.map(([loc, lastmod]) => `  <url>\n    <loc>${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`),
+    "</urlset>",
+  ].join("\n");
+  fs.writeFileSync(path.join(dist, "sitemap.xml"), xml + "\n");
+  console.log(`sitemap.xml: ${urls.length} URL(s) → ${site}/sitemap.xml`);
+  return `${site}/sitemap.xml`;
+}
+
+function canonicalOf(file) {
+  const html = fs.readFileSync(file, "utf8");
+  return html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1].replace(/\/$/, "");
+}
+
+checkCaseRedirects(projects.map(nameOf));
 installIfNeeded(root);
 run(process.execPath, [path.join(root, "node_modules", "vite", "bin", "vite.js"), "build"], root);
 
@@ -129,6 +197,11 @@ for (const project of projects) {
   installIfNeeded(dir);
   if (project.type === "vite") {
     buildVite(dir, out, name);
+    // the project's own script writes static HTML for its public routes plus spa.html,
+    // the shell that firebase.json rewrites every other route to
+    if (project.prerender) {
+      run(process.execPath, [path.join(dir, project.prerender), out, `/${name}/`], dir);
+    }
   } else {
     buildStatic(project, dir, out, name);
   }
@@ -138,4 +211,4 @@ for (const project of projects) {
 }
 
 mergeAdsTxt(adsSources);
-mergeRobotsTxt(robotsSources);
+mergeRobotsTxt(robotsSources, writeSitemap());

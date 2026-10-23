@@ -7,10 +7,27 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "regex": "^/(?:C(?i:aopoints)|cA(?i:opoints)|caO(?i:points)|caoP(?i:oints)|caopO(?i:ints)|caopoI(?i:nts)|caopoiN(?i:ts)|caopoinT(?i:s)|caopointS)(?P<rest>/.*[^/])?/*$",
+        "destination": "/caopoints:rest",
+        "type": 301
+      },
+      {
+        "regex": "^/(?:V(?i:ersefinder)|vE(?i:rsefinder)|veR(?i:sefinder)|verS(?i:efinder)|versE(?i:finder)|verseF(?i:inder)|versefI(?i:nder)|versefiN(?i:der)|versefinD(?i:er)|versefindE(?i:r)|versefindeR)(?P<rest>/.*[^/])?/*$",
+        "destination": "/versefinder:rest",
+        "type": 301
+      },
+      {
+        "regex": "^/(?:S(?i:fxrocks)|sF(?i:xrocks)|sfX(?i:rocks)|sfxR(?i:ocks)|sfxrO(?i:cks)|sfxroC(?i:ks)|sfxrocK(?i:s)|sfxrockS)(?P<rest>/.*[^/])?/*$",
+        "destination": "/sfxrocks:rest",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "/versefinder{,/**}",
-        "destination": "/versefinder/index.html"
+        "destination": "/versefinder/spa.html"
       }
     ],
     "headers": [
