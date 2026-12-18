@@ -6,7 +6,7 @@ import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import CopyEmail from "./CopyEmail";
 import { GITHUB } from "../data";
 
-const phrases = ["a programmer", "a gamer", "a problem solver", "GojoDev"];
+const phrases = ["a gamer", "a problem solver", "GojoDev"];
 
 const reveal = (delay: number) => ({
   initial: { y: "110%" },
@@ -57,7 +57,7 @@ const Hero = () => {
         className="mt-10 max-w-xl space-y-5"
       >
         <p className="font-display text-xl text-muted sm:text-2xl">
-          Software developer. I'm{" "}
+          Software developer. I&apos;m{" "}
           <span className="inline-grid align-bottom">
             {phrases.map((phrase, i) => (
               <motion.span

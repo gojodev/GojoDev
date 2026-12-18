@@ -164,11 +164,6 @@ section[id] {
   }
 }
 
-.text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--text) 16%, transparent);
-}
-
 /* Background layers */
 .aurora-blob {
   position: absolute;

@@ -22,7 +22,7 @@ export const projects: ProjectData[] = [
   {
     img: "/images/caopoints.webp",
     name: "Caopoints",
-    desc: "Shows the easiest way grades that are needed to get into College / University",
+    desc: "Shows the easiest way to get the grades you need for college or university",
     techStack: ["HTML", "CSS", "JS", "NodeJS", "Firebase"],
     github: "https://github.com/gojodev/caopoints",
     webLink: "/caopoints",
