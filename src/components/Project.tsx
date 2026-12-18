@@ -1,13 +1,10 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { library, type IconName, type IconPrefix } from "@fortawesome/fontawesome-svg-core";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faGlobe, faLock, faImages } from "@fortawesome/free-solid-svg-icons";
-import ReactDOM from "react-dom";
+import { faImages, faLock } from "@fortawesome/free-solid-svg-icons";
 import Lightbox, { type Screenshot } from "./Lightbox";
-
-library.add(faGithub, faGlobe, faLock, faImages);
+import { spotlight } from "./spotlight";
 
 interface Props {
   img: string;
@@ -15,111 +12,14 @@ interface Props {
   github?: string;
   webLink?: string;
   name: string;
-  techStack: string;
-  privateSite?: boolean;
+  techStack: string[];
+  featured?: boolean;
   screenshots?: Screenshot[];
+  className?: string;
+  delay?: number;
 }
 
-interface PrivateIconProps {
-  show: boolean;
-  icon: [IconPrefix, IconName];
-  title: string;
-  subtitle: string;
-}
-
-const PrivateIcon = ({ show, icon, title, subtitle }: PrivateIconProps) => {
-  const [iconHovered, setIconHovered] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  return (
-    <>
-      <AnimatePresence>
-        {show && (
-          <motion.span
-            key="private-icon"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="relative inline-block cursor-default select-none"
-            style={{ lineHeight: 1, color: "#ef4444", fontSize: "1.35em" }}
-            onMouseEnter={() => setIconHovered(true)}
-            onMouseLeave={() => setIconHovered(false)}
-            onMouseMove={(e) => setMousePos({ x: e.clientX, y: e.clientY })}
-          >
-            <FontAwesomeIcon icon={icon} />
-
-            {/*
-              Outer span: static 45° rotation + position.
-              Inner motion.span: scaleX draw animation only, kept
-              separate so it doesn't fight the rotation transform.
-            */}
-            <span
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%) rotate(-45deg)",
-                width: "160%",
-                height: "2px",
-                pointerEvents: "none",
-                overflow: "visible",
-              }}
-            >
-              <motion.span
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                exit={{ scaleX: 0 }}
-                transition={{ duration: 0.26, ease: "easeOut" }}
-                style={{
-                  display: "block",
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: "1px",
-                  backgroundColor: "#ef4444",
-                  boxShadow: "0 0 3px rgba(239,68,68,0.9), 0 0 1px rgba(0,0,0,0.6)",
-                  transformOrigin: "left center",
-                }}
-              />
-            </span>
-          </motion.span>
-        )}
-      </AnimatePresence>
-
-      {show && iconHovered
-        ? ReactDOM.createPortal(
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 4 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              style={{
-                position: "fixed",
-                left: mousePos.x + 14,
-                top: mousePos.y - 36,
-                pointerEvents: "none",
-                zIndex: 99999,
-              }}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md
-                bg-[#0f0f0f] border border-[#3f1010] shadow-[0_4px_20px_rgba(0,0,0,0.6)]
-                whitespace-nowrap"
-            >
-              <FontAwesomeIcon
-                icon={["fas", "lock"]}
-                className="text-[#ef4444]"
-                style={{ fontSize: "9px" }}
-              />
-              <span className="text-[10px] font-medium tracking-wide text-[#c0c0c0]">
-                {title}
-              </span>
-              <span className="text-[10px] text-[#939490] mx-0.5">·</span>
-              <span className="text-[10px] text-[#939490]">{subtitle}</span>
-            </motion.div>,
-            document.body
-          )
-        : null}
-    </>
-  );
-};
+const isExternal = (url: string) => /^https?:\/\//.test(url) && !url.startsWith("https://gojodev.com");
 
 const Project = ({
   img,
@@ -128,129 +28,130 @@ const Project = ({
   webLink,
   name,
   techStack,
-  privateSite,
+  featured,
   screenshots,
+  className = "",
+  delay = 0,
 }: Props) => {
-  const techList = techStack.split(", ").map((t) => t.trim());
-  const primaryLink = webLink || github;
-  const hasGallery = Boolean(screenshots && screenshots.length > 0);
-  const [cardHovered, setCardHovered] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
-
-  const handleCardClick = () => {
-    if (primaryLink) window.open(primaryLink, "_blank");
-    else if (hasGallery) setGalleryOpen(true);
-  };
+  const hasGallery = Boolean(screenshots && screenshots.length > 0);
+  const primaryLink = webLink ?? github;
+  const live = Boolean(webLink);
+  const external = primaryLink ? isExternal(primaryLink) : false;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
+    <motion.article
+      initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      whileHover={{ y: -5 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-      onClick={handleCardClick}
-      onMouseEnter={() => setCardHovered(true)}
-      onMouseLeave={() => setCardHovered(false)}
-      className="cursor-pointer flex flex-col bg-[#0a0a0a] border border-[#1f1f1f] rounded-2xl overflow-hidden
-        hover:border-white/40 hover:shadow-[0_8px_32px_rgba(255,255,255,0.08)]
-        transition-all duration-300"
+      transition={{ duration: 0.55, delay, ease: "easeOut" }}
+      whileHover={{ y: -4 }}
+      onMouseMove={spotlight}
+      className={`tile group flex flex-col ${className}`}
     >
-      {/* Project image */}
-      <div className="flex items-center justify-center bg-[#050505] h-[160px] border-b border-[#141414]">
+      <div
+        className={`relative flex items-center justify-center border-b border-line bg-gradient-to-br from-accent/10 via-transparent to-accent-2/10 ${
+          featured ? "h-56 sm:h-64" : "h-40"
+        }`}
+      >
+        {live && (
+          <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-line bg-glass px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest backdrop-blur">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-2 opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-2" />
+            </span>
+            Live
+          </span>
+        )}
         <img
           src={img}
-          alt={name}
-          className="max-h-[120px] max-w-[120px] object-contain rounded-xl fadeIn"
+          alt=""
+          loading="lazy"
+          width={featured ? 128 : 88}
+          height={featured ? 128 : 88}
+          className={`rounded-2xl object-contain shadow-2xl shadow-black/20 transition-transform duration-500 group-hover:scale-105 ${
+            featured ? "h-32 w-32" : "h-[88px] w-[88px]"
+          }`}
         />
       </div>
 
-      {/* Card body */}
-      <div className="flex flex-col flex-1 p-5">
-        <div className="flex items-start justify-between mb-3">
-          <h3 className="text-white font-bold text-sm leading-tight pr-2">{name}</h3>
-          <div className="flex gap-3 shrink-0">
-            {github ? (
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <h3 className={`font-display font-bold tracking-tight ${featured ? "text-2xl" : "text-lg"}`}>
+            {primaryLink ? (
               <a
-                href={github}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="text-[#939490] hover:text-white transition-colors duration-200"
+                href={primaryLink}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="after:absolute after:inset-0 after:z-0 after:content-['']"
               >
-                <motion.span whileHover={{ scale: 1.2 }} style={{ display: "inline-block" }}>
-                  <FontAwesomeIcon icon={["fab", "github"]} />
-                </motion.span>
+                {name}
               </a>
             ) : (
-              <span onClick={(e) => e.stopPropagation()}>
-                <PrivateIcon
-                  show={cardHovered}
-                  icon={["fab", "github"]}
-                  title="Private Repository"
-                  subtitle="Source code is not publicly available"
-                />
-              </span>
+              name
             )}
-
-            {webLink ? (
-              <a
-                href={webLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="text-[#939490] hover:text-white transition-colors duration-200"
-              >
-                <motion.span whileHover={{ scale: 1.2 }} style={{ display: "inline-block" }}>
-                  <FontAwesomeIcon icon={["fas", "globe"]} />
-                </motion.span>
-              </a>
-            ) : privateSite ? (
-              <span onClick={(e) => e.stopPropagation()}>
-                <PrivateIcon
-                  show={cardHovered}
-                  icon={["fas", "globe"]}
-                  title="Private Deployment"
-                  subtitle="This project is not publicly accessible"
-                />
-              </span>
-            ) : null}
-
-            {hasGallery && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setGalleryOpen(true);
-                }}
-                aria-label="View screenshots"
-                className="text-[#939490] hover:text-white transition-colors duration-200"
-              >
-                <motion.span whileHover={{ scale: 1.2 }} style={{ display: "inline-block" }}>
-                  <FontAwesomeIcon icon={["fas", "images"]} />
-                </motion.span>
-              </button>
-            )}
-          </div>
+          </h3>
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="mt-1 h-5 w-5 shrink-0 text-muted transition-all duration-300 group-hover:rotate-45 group-hover:text-accent-2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M7 17 17 7M8 7h9v9" />
+          </svg>
         </div>
 
-        <p className="text-[#939490] text-xs leading-relaxed mb-4 flex-1">{desc}</p>
+        <p className="mb-5 flex-1 text-sm leading-relaxed text-muted">{desc}</p>
 
-        <div className="flex flex-wrap gap-1.5">
-          {techList.map((tech) => (
-            <span
+        <ul className="mb-5 flex flex-wrap gap-1.5">
+          {techStack.map((tech) => (
+            <li
               key={tech}
-              className="text-[10px] px-2 py-0.5 bg-[#023cdb]/8 text-[#4d80ff] border border-[#023cdb]/20 rounded"
+              className="rounded-md border border-accent/20 bg-accent/10 px-2 py-0.5 font-mono text-[10px] text-accent"
             >
               {tech}
-            </span>
+            </li>
           ))}
+        </ul>
+
+        <div className="relative z-10 flex items-center gap-4 font-mono text-xs text-muted">
+          {github ? (
+            <a
+              href={github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${name} source code on GitHub`}
+              className="flex items-center gap-1.5 transition-colors hover:text-ink"
+            >
+              <FontAwesomeIcon icon={faGithub} /> Source
+            </a>
+          ) : (
+            <span
+              className="flex cursor-default items-center gap-1.5"
+              title="Source code is not publicly available"
+            >
+              <FontAwesomeIcon icon={faLock} /> Private repo
+            </span>
+          )}
+          {hasGallery && (
+            <button
+              type="button"
+              onClick={() => setGalleryOpen(true)}
+              className="flex items-center gap-1.5 transition-colors hover:text-ink"
+            >
+              <FontAwesomeIcon icon={faImages} /> Screenshots
+            </button>
+          )}
         </div>
       </div>
 
       {galleryOpen && hasGallery && (
         <Lightbox slides={screenshots as Screenshot[]} onClose={() => setGalleryOpen(false)} />
       )}
-    </motion.div>
+    </motion.article>
   );
 };
 

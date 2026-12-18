@@ -1,50 +1,291 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap');
 @import "tailwindcss";
 
-* {
-  font-family: 'JetBrains Mono', 'Courier New', monospace;
+/* Theme tokens: dark is the default, [data-theme="light"] flips them */
+:root,
+[data-theme="dark"] {
+  --bg: #0a0b10;
+  --surface: #11131a;
+  --surface-2: #181b25;
+  --text: rgba(255, 255, 255, 0.92);
+  --muted: rgba(255, 255, 255, 0.58);
+  --line: rgba(255, 255, 255, 0.09);
+  --glass: rgba(255, 255, 255, 0.045);
+  --accent: #5b8cff;
+  --accent-2: #34d399;
+  --blob-a: hsla(222, 90%, 52%, 0.4);
+  --blob-b: hsla(160, 75%, 40%, 0.26);
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --spot: rgba(91, 140, 255, 0.14);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #eceef4;
+  --text: #0c0e14;
+  --muted: rgba(12, 14, 20, 0.64);
+  --line: rgba(0, 0, 0, 0.1);
+  --glass: rgba(255, 255, 255, 0.6);
+  --accent: #1d4ed8;
+  --accent-2: #047857;
+  --blob-a: hsla(222, 95%, 65%, 0.32);
+  --blob-b: hsla(160, 70%, 50%, 0.24);
+  --grid-line: rgba(0, 0, 0, 0.05);
+  --spot: rgba(29, 78, 216, 0.1);
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-glass: var(--glass);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+}
+
+html {
+  background-color: var(--bg);
+  scroll-behavior: smooth;
+  transition: background-color 0.4s ease;
 }
 
 body {
-  background-color: #000;
-  color: #fff;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--text);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  transition: color 0.4s ease;
 }
 
-.gradient-text {
-  background-image: linear-gradient(135deg, #023cdb, #60a5fa);
+::selection {
+  background: color-mix(in srgb, var(--accent-2) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Frosted tile with a cursor-following spotlight and a gradient edge on hover */
+.tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    480px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spot),
+    transparent 45%
+  );
+}
+
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  background: linear-gradient(
+    135deg,
+    var(--accent),
+    transparent 40%,
+    transparent 60%,
+    var(--accent-2)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.tile:hover::before,
+.tile:hover::after,
+.tile:focus-within::before,
+.tile:focus-within::after {
+  opacity: 1;
+}
+
+/* Animated brand gradient for headline words */
+.text-gradient {
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    var(--accent-2),
+    #38bdf8,
+    var(--accent)
+  );
+  background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-weight: 700;
+  color: transparent;
+  animation: gradient-pan 8s linear infinite;
 }
 
-.fadeIn {
-  animation: fadeInAni 0.4s ease forwards;
-}
-
-@keyframes fadeInAni {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
+@keyframes gradient-pan {
   to {
-    opacity: 1;
-    transform: translateY(0);
+    background-position: 300% 0;
   }
 }
 
-.Image-comp {
-  object-fit: cover;
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--text) 16%, transparent);
 }
 
-.rb20px {
-  border-radius: 20px;
+/* Background layers */
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(100px);
+  will-change: transform;
 }
 
-.img-border {
-  border: 2px solid #262626;
+.blob-a {
+  width: 45vw;
+  height: 45vw;
+  top: -15vw;
+  right: -10vw;
+  background: var(--blob-a);
+  animation: drift-a 22s ease-in-out infinite alternate;
 }
 
-svg {
-  transition: 0.2s;
+.blob-b {
+  width: 35vw;
+  height: 35vw;
+  top: 60vh;
+  left: -15vw;
+  background: var(--blob-b);
+  animation: drift-b 28s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(-14vw, 20vh) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate(20vw, -10vh) scale(0.9);
+  }
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 15%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 0%, black 15%, transparent 70%);
+}
+
+.noise {
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+.cursor-glow {
+  background: radial-gradient(
+    600px circle at var(--gx, 50%) var(--gy, 20%),
+    var(--spot),
+    transparent 60%
+  );
+}
+
+/* Spinning gradient ring around the avatar */
+.avatar-ring {
+  background: conic-gradient(
+    from 0deg,
+    var(--accent),
+    var(--accent-2),
+    #38bdf8,
+    #a78bfa,
+    var(--accent)
+  );
+  animation: spin 6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Tech marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

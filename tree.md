@@ -1,37 +1,32 @@
 ```
-Portfolio
+gojodev
 ├─ .firebaserc
 ├─ eslint.config.mjs
 ├─ firebase.json
-├─ index.html
-├─ package-lock.json
+├─ index.html                  # head metadata: OG, Twitter, JSON-LD, theme script, no-JS fallback
 ├─ package.json
+├─ projects.json               # sibling projects built into dist/<name>
+├─ scripts
+│  └─ build-all.mjs            # builds the portfolio + every project, merges robots/ads/sitemap
 ├─ public
-│  ├─ images
-│  │  ├─ caopoints.webp
-│  │  ├─ cLogo.png
-│  │  ├─ emmanuel.webp
-│  │  ├─ favicon.ico
-│  │  ├─ gojodev.webp
-│  │  ├─ jsLogo.png
-│  │  ├─ questionMark.webp
-│  │  ├─ sfx_rocks.webp
-│  │  └─ swipeBack.png
-│  └─ vite.svg
+│  ├─ manifest.webmanifest
+│  └─ images
+│     ├─ og-image.png          # 1200x630 social preview
+│     ├─ icon-*.png / icon-*.webp / apple-touch-icon.png / favicon-32.png / favicon.ico
+│     └─ project logos (verseFinderLogo.webp is the small copy used on the site)
 ├─ src
-│  ├─ App.jsx
-│  ├─ components
-│  │  ├─ Footer.tsx
-│  │  ├─ GojoDev.jsx
-│  │  ├─ Image.tsx
-│  │  ├─ MetaTags.tsx
-│  │  ├─ Project.tsx
-│  │  └─ Welcome.tsx
-│  ├─ index.css
 │  ├─ main.jsx
-│  └─ output.css
-├─ tailwind.config.js
-├─ tree.md
-└─ vite.config.js
-
+│  ├─ App.jsx
+│  ├─ style.css                # theme tokens (dark/light), tile, aurora, marquee styles
+│  ├─ data.ts                  # projects, stack and marquee content: edit this to change the site
+│  └─ components
+│     ├─ Background.tsx        # aurora blobs, grid, grain, cursor glow
+│     ├─ Nav.tsx               # floating nav, scroll progress, theme toggle
+│     ├─ Hero.tsx
+│     ├─ Marquee.tsx
+│     ├─ About.tsx             # bento tiles
+│     ├─ Projects.tsx / Project.tsx / Lightbox.tsx
+│     ├─ Contact.tsx / CopyEmail.tsx
+│     ├─ Footer.tsx / GitHubCredit.tsx
+│     └─ SectionHeading.tsx, spotlight.ts
 ```

@@ -16,20 +16,20 @@ interface GitHubCreditProps {
 // "<icon> gojodev/<repo> · Made by GojoDev", or just "Made by GojoDev" when the repo is private
 const GitHubCredit = ({ repo }: GitHubCreditProps) => {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-500">
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-mono text-muted">
       {repo && (
         <>
           <a
             href={`https://github.com/${repo}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 py-1 text-zinc-400 hover:text-zinc-100 transition-colors duration-150"
+            className="flex items-center gap-2 py-1 text-muted hover:text-ink transition-colors duration-150"
             aria-label={`View the source code of ${repo.toLowerCase()} on GitHub`}
           >
             <GitHubIcon />
             <span className="tracking-wide">{repo.toLowerCase()}</span>
           </a>
-          <span className="text-zinc-700 select-none" aria-hidden="true">
+          <span className="text-line select-none" aria-hidden="true">
             ·
           </span>
         </>
@@ -40,7 +40,7 @@ const GitHubCredit = ({ repo }: GitHubCreditProps) => {
           href="https://github.com/gojodev"
           target="_blank"
           rel="noopener noreferrer"
-          className="py-1 text-zinc-400 hover:text-zinc-100 transition-colors duration-150"
+          className="py-1 text-muted hover:text-ink transition-colors duration-150"
         >
           GojoDev
         </a>
