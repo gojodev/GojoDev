@@ -9,7 +9,7 @@ const links = [
   { href: "#contact", label: "Contact" },
 ];
 
-const THEME_COLORS = { dark: "#0a0b10", light: "#f5f6fa" };
+const THEME_COLORS = { dark: "#0a0a0a", light: "#f5f5f5" };
 
 type Theme = keyof typeof THEME_COLORS;
 
@@ -38,7 +38,7 @@ const Nav = () => {
       <motion.div
         aria-hidden="true"
         style={{ scaleX: progress }}
-        className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-accent via-sky-400 to-accent-2"
+        className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-accent-3 via-accent to-accent-2"
       />
 
       <motion.header
