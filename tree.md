@@ -25,6 +25,7 @@ gojodev
 │     ├─ Hero.tsx
 │     ├─ Marquee.tsx
 │     ├─ About.tsx             # bento tiles
+│     ├─ GitHubActivity.tsx    # GitHub contribution graph, fetched live in the browser
 │     ├─ Projects.tsx / Project.tsx / Lightbox.tsx
 │     ├─ Contact.tsx / CopyEmail.tsx
 │     ├─ Footer.tsx / GitHubCredit.tsx

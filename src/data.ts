@@ -1,5 +1,6 @@
 export const EMAIL = "gojo@gojodev.com";
-export const GITHUB = "https://github.com/gojodev";
+export const GITHUB_USER = "gojodev";
+export const GITHUB = `https://github.com/${GITHUB_USER}`;
 
 export interface ProjectData {
   img: string;

@@ -18,6 +18,12 @@
   --blob-b: rgba(255, 255, 255, 0.07);
   --grid-line: rgba(255, 255, 255, 0.035);
   --spot: rgba(255, 255, 255, 0.05);
+  /* GitHub's own contribution greens: the one deliberate colour on the site */
+  --contrib-0: rgba(255, 255, 255, 0.07);
+  --contrib-1: #0e4429;
+  --contrib-2: #006d32;
+  --contrib-3: #26a641;
+  --contrib-4: #39d353;
   color-scheme: dark;
 }
 
@@ -36,6 +42,11 @@
   --blob-b: rgba(0, 0, 0, 0.06);
   --grid-line: rgba(0, 0, 0, 0.05);
   --spot: rgba(0, 0, 0, 0.04);
+  --contrib-0: #e4e6e9;
+  --contrib-1: #9be9a8;
+  --contrib-2: #40c463;
+  --contrib-3: #30a14e;
+  --contrib-4: #216e39;
   color-scheme: light;
 }
 
@@ -144,6 +155,18 @@ section[id] {
 .tile:focus-within::before,
 .tile:focus-within::after {
   opacity: 1;
+}
+
+/* GitHub contribution graph squares */
+.contrib-0 { fill: var(--contrib-0); }
+.contrib-1 { fill: var(--contrib-1); }
+.contrib-2 { fill: var(--contrib-2); }
+.contrib-3 { fill: var(--contrib-3); }
+.contrib-4 { fill: var(--contrib-4); }
+
+.contrib-active {
+  stroke: var(--text);
+  stroke-width: 1;
 }
 
 /* Animated silver sheen for headline words: two highlights per cycle, so one is always on screen */

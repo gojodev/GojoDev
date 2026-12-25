@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import GitHubActivity from "./GitHubActivity";
 import SectionHeading from "./SectionHeading";
 import { spotlight } from "./spotlight";
 import { projects, stack } from "../data";
@@ -132,6 +133,12 @@ const About = () => {
               <p className="mt-1 text-sm text-muted">live projects</p>
             </div>
           </div>
+        </Tile>
+
+        {/* min-w-0 lets the graph scroll inside the tile instead of widening the page */}
+        <Tile className="min-w-0 lg:col-span-12">
+          <Label>GitHub activity</Label>
+          <GitHubActivity />
         </Tile>
       </div>
     </section>
