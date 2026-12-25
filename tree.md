@@ -27,7 +27,7 @@ gojodev
 │     ├─ About.tsx             # bento tiles
 │     ├─ GitHubActivity.tsx    # GitHub contribution graph, fetched live in the browser
 │     ├─ Projects.tsx / Project.tsx / Lightbox.tsx
-│     ├─ Contact.tsx / CopyEmail.tsx
+│     ├─ Contact.tsx / CopyEmail.tsx / IdeaBulb.tsx
 │     ├─ Footer.tsx / GitHubCredit.tsx
 │     └─ SectionHeading.tsx, spotlight.ts
 ```

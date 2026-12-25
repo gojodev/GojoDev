@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import CopyEmail from "./CopyEmail";
+import IdeaBulb from "./IdeaBulb";
 import { GITHUB } from "../data";
 
 const Contact = () => (
@@ -20,7 +21,7 @@ const Contact = () => (
         <span className="text-accent-2">[</span> 03 / Contact <span className="text-accent-2">]</span>
       </p>
       <h2 className="font-display text-[clamp(2.75rem,10vw,9rem)] font-bold leading-[0.95] tracking-[-0.04em]">
-        Got an idea?
+        Got an <IdeaBulb>idea</IdeaBulb>?
         <span className="text-gradient block pb-[0.15em]">Let&apos;s build it.</span>
       </h2>
       <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted">
