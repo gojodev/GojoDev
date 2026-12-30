@@ -16,7 +16,8 @@ type Theme = keyof typeof THEME_COLORS;
 const readTheme = (): Theme =>
   document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 
-const Nav = () => {
+// home is the page the section links live on: empty on the home page itself, "/" everywhere else
+const Nav = ({ home = "" }: { home?: string }) => {
   const [theme, setTheme] = useState<Theme>(readTheme);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
@@ -51,7 +52,7 @@ const Nav = () => {
           aria-label="Primary"
           className="flex items-center justify-between rounded-full border border-line bg-glass py-2 pl-4 pr-2 shadow-lg shadow-black/10 backdrop-blur-xl"
         >
-          <a href="#top" aria-label="GojoDev home" className="flex items-center gap-2.5 font-display text-sm font-semibold">
+          <a href={`${home}#top`} aria-label="GojoDev home" className="flex items-center gap-2.5 font-display text-sm font-semibold">
             <img
               src="/images/icon-64.webp"
               alt=""
@@ -66,7 +67,7 @@ const Nav = () => {
             {links.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={`${home}${link.href}`}
                 className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink"
               >
                 {link.label}

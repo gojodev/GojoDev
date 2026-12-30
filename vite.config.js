@@ -41,6 +41,8 @@ function projectsFromData() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), projectsFromData()],
+  // 404.html is what Firebase Hosting serves, from the root of dist/, for any address that does not exist
+  build: { rollupOptions: { input: ["index.html", "404.html"] } },
   // fixed port so it never collides with the other projects (ReScript uses 5173)
   server: { port: 5180, strictPort: true },
 });
